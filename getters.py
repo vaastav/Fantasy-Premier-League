@@ -125,6 +125,45 @@ def get_fixtures_data():
     data = json.loads(response.text)
     return data
 
+
+def _get_current_bootstrap_static() -> dict:
+    return requests.get("https://fantasy.premierleague.com/api/bootstrap-static/").json()
+
+
+def _get_current_static_content_url() -> str:
+    bst = _get_current_bootstrap_static()
+    return bst["game_config"]["settings"]["static_content_url"]
+
+
+def _get_current_static_content_url_season_part() -> str:
+    url = _get_current_static_content_url()
+    return url[-8:-1]
+
+
+def get_current_season_code_mid() -> str:
+    "Produces season code in 2026-27 format"
+    raw = _get_current_static_content_url_season_part()
+    return raw.replace("_", "-")
+
+
+def get_current_season_code_long() -> str:
+    "Produces season code in 2026-2027 format"
+    raw = _get_current_static_content_url_season_part()
+    return raw.replace("_", "-20")
+
+
+def get_current_season_code_short() -> str:
+    "Produces season code in 26-27 format"
+    raw = _get_current_static_content_url_season_part()
+    return raw.replace("_", "-").replace("20","")
+
+
+def get_current_season_start_year() -> str:
+    "Produces season code in 2026 format"
+    raw = _get_current_static_content_url_season_part()
+    return raw[:4]
+
+
 def main():
     data = get_data()
     with open('raw.json', 'w') as outf:

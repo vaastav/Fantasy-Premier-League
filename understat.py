@@ -1,6 +1,8 @@
 import requests
 import json
 from bs4 import BeautifulSoup
+import getters as gts
+import pathlib as plb
 import re
 import codecs
 import pandas as pd
@@ -21,7 +23,8 @@ def get_data(url):
     return scripts
 
 def get_epl_data():
-    scripts = get_data("https://understat.com/league/EPL/2024")
+    season_start_yr=gts.get_current_season_start_year()
+    scripts = get_data(f"https://understat.com/league/EPL/{season_start_yr}")
     teamData = {}
     playerData = {}
     for script in scripts:
@@ -121,11 +124,17 @@ def match_ids(understat_dir, data_dir):
             outf.write(p.us_id + "," + p.fpl_id + "," + p.us_name + "," + p.fpl_name + "\n")
 
 def main():
-    #parse_epl_data('data/2021-22/understat')
+    season_code = gts.get_current_season_code_mid()
+    plb.Path(f"data/{season_code}/understat/").mkdir(
+        parents=True,
+        exist_ok=True
+    )
+    get_epl_data()
+    parse_epl_data(f'data/{season_code}/understat')
     #md, sd, gd = get_player_data(318)
     #match_frame = pd.DataFrame.from_records(md)
     #match_frame.to_csv('auba.csv', index=False)
-    match_ids('data/2026-27/understat', 'data/2026-27')
+    match_ids(f'data/{season_code}/understat', f'data/{season_code}')
 
 if __name__ == '__main__':
     main()
